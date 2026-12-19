@@ -76,34 +76,37 @@ pipeline {
         }
 
         
+
+            
 stage('Run Automated API Tests') {
     steps {
+        echo 'Running Student Management API Tests'
+
         bat '''
             if not exist test-results mkdir test-results
 
             docker rm -f student-newman >nul 2>&1
 
-            set TEST_EXIT=0
-
             docker run --name student-newman ^
-            --network student-management-network ^
+            --network %NETWORK_NAME% ^
             --entrypoint npx ^
-            student-management ^
+            %IMAGE_NAME%:%BUILD_NUMBER% ^
             newman run tests/Student-API-Tests.json ^
             --env-var "baseUrl=http://student-test:3000" ^
             --reporters cli,json ^
             --reporter-json-export /tmp/newman-report.json
 
-            if errorlevel 1 set TEST_EXIT=1
+            if errorlevel 1 exit /b 1
 
             docker cp student-newman:/tmp/newman-report.json test-results/newman-report.json
 
-            docker rm -f student-newman
+            if errorlevel 1 exit /b 1
 
-            if %TEST_EXIT% NEQ 0 exit /b 1
+            docker rm -f student-newman
         '''
     }
 }
+
 
 
         stage('Deploy PROD Environment') {
