@@ -75,25 +75,36 @@ pipeline {
             }
         }
 
-        stage('Run Automated API Tests') {
-            steps {
-                echo 'Running Newman API Test Suite'
+        
+stage('Run Automated API Tests') {
+    steps {
+        bat '''
+            if not exist test-results mkdir test-results
 
-                bat '''
-                docker run --rm ^
-                --network %NETWORK_NAME% ^
-                -v "%WORKSPACE%\\test-results:/app/test-results" ^
-                --entrypoint npx ^
-                %IMAGE_NAME%:%BUILD_NUMBER% ^
-                newman run tests/Student-API-Tests.json ^
-                --env-var "baseUrl=http://student-test:3000" ^
-                --reporters cli,json ^
-                --reporter-json-export test-results/newman-report.json
-                '''
+            docker rm -f student-newman >nul 2>&1
 
-                echo 'All automated tests passed'
-            }
-        }
+            set TEST_EXIT=0
+
+            docker run --name student-newman ^
+            --network student-management-network ^
+            --entrypoint npx ^
+            student-management ^
+            newman run tests/Student-API-Tests.json ^
+            --env-var "baseUrl=http://student-test:3000" ^
+            --reporters cli,json ^
+            --reporter-json-export /tmp/newman-report.json
+
+            if errorlevel 1 set TEST_EXIT=1
+
+            docker cp student-newman:/tmp/newman-report.json test-results/newman-report.json
+
+            docker rm -f student-newman
+
+            if %TEST_EXIT% NEQ 0 exit /b 1
+        '''
+    }
+}
+
 
         stage('Deploy PROD Environment') {
             steps {
