@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "usn": "4VV24CS001",
+    "name": "Rahul Sharma",
+    "branch": "CSE",
+    "semester": 4,
+    "email": "rahul@gmail.com",
+    "phone": "9876543210"
+  },
+  {
+    "id": 2,
+    "usn": "4VV24CS002",
+    "name": "Priya Kumar",
+    "branch": "CSE",
+    "semester": 4,
+    "email": "priya@gmail.com",
+    "phone": "9876543211"
+  },
+  {
+    "id": 3,
+    "usn": "4VV24EC003",
+    "name": "Arjun Rao",
+    "branch": "ECE",
+    "semester": 4,
+    "email": "arjun@gmail.com",
+    "phone": "9876543212"
+  }
+]

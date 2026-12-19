@@ -1,0 +1,2758 @@
+{
+  "collection": {
+    "item": [
+      {
+        "id": "a1b7c7cf-3cc5-4e63-b629-a2c0766cca39",
+        "name": "01 - Get All Students",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "students"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "41dd25e3-8306-418e-8f46-462429958674",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+              ],
+              "_lastExecutionId": "89d51936-9764-47cd-9597-bb8571ca4d8e"
+            }
+          }
+        ]
+      },
+      {
+        "id": "1828cf88-b8da-4906-a2e9-388b66f3a591",
+        "name": "02 - Add New Student",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "students"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Test Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"teststudent@example.com\",\"phone\":\"9876501234\"}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "cee51ed1-c7f0-453c-a55c-3827af53eba2",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Student creation returns 201', function () { pm.response.to.have.status(201); });",
+                "pm.test('Success message is returned', function () { pm.expect(pm.response.json().message).to.eql('Student added successfully'); });",
+                "pm.test('Created student has correct USN', function () { pm.expect(pm.response.json().student.usn).to.eql('4VV24CS099'); });",
+                "if (pm.response.code === 201) { pm.collectionVariables.set('studentId', pm.response.json().student.id); }"
+              ],
+              "_lastExecutionId": "832bbfb8-f455-48d1-9dcf-60e449a425a5"
+            }
+          }
+        ]
+      },
+      {
+        "id": "b6f61d3d-53e7-4f28-8a57-b930275ef4e6",
+        "name": "03 - Get Created Student",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "students",
+              "{{studentId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "043b072f-ceda-4d12-89b4-9790a0168688",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Student retrieval returns 200', function () { pm.response.to.have.status(200); });",
+                "pm.test('Retrieved student has correct name', function () { pm.expect(pm.response.json().name).to.eql('Test Student'); });"
+              ],
+              "_lastExecutionId": "2bd6d5b4-f095-45a8-8f43-2cad0bcf726c"
+            }
+          }
+        ]
+      },
+      {
+        "id": "6eebb48f-9f7e-41c5-8888-c689aeb99118",
+        "name": "04 - Reject Duplicate USN",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "students"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Duplicate Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"duplicate@example.com\",\"phone\":\"9876501235\"}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "4ed5bd8b-cfd3-457e-91d0-3daf57142cb2",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Duplicate USN is rejected with 409', function () { pm.response.to.have.status(409); });",
+                "pm.test('Duplicate error message is returned', function () { pm.expect(pm.response.json().message).to.eql('USN already exists'); });"
+              ],
+              "_lastExecutionId": "88b3a70d-9ac7-4c83-9656-5f526311974a"
+            }
+          }
+        ]
+      },
+      {
+        "id": "b618d6f9-33b4-4c43-82a3-49bfa44c23d3",
+        "name": "05 - Reject Invalid Phone Number",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "students"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"usn\":\"4VV24CS098\",\"name\":\"Invalid Phone Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"invalid@example.com\",\"phone\":\"12345\"}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "c7ae84a2-0e41-4a48-9ba1-2f3f2e8d7fcc",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Invalid phone is rejected with 400', function () { pm.response.to.have.status(400); });",
+                "pm.test('Phone validation message is returned', function () { pm.expect(pm.response.json().message).to.eql('Phone number must contain 10 digits'); });"
+              ],
+              "_lastExecutionId": "0aa3ee9c-29ef-402b-b982-1c8647584166"
+            }
+          }
+        ]
+      },
+      {
+        "id": "a7edad34-460d-47e5-bf88-1acbc68909eb",
+        "name": "06 - Update Student",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "students",
+              "{{studentId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "PUT",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Updated Test Student\",\"branch\":\"CSE\",\"semester\":5,\"email\":\"updated@example.com\",\"phone\":\"9876501234\"}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "b4137f70-b95a-4307-964d-470dbc125929",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Student update returns 200', function () { pm.response.to.have.status(200); });",
+                "pm.test('Updated name is returned', function () { pm.expect(pm.response.json().student.name).to.eql('Updated Test Student'); });",
+                "pm.test('Updated semester is returned', function () { pm.expect(pm.response.json().student.semester).to.eql(5); });"
+              ],
+              "_lastExecutionId": "8ec8e4a2-ac42-4597-9e38-539a4d989946"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c0f5b45f-39c5-4d57-9e9a-87c623ef9f43",
+        "name": "07 - Delete Student",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "students",
+              "{{studentId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "DELETE"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "76bb02fe-3a4d-4960-9026-5b0346295745",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Student deletion returns 200', function () { pm.response.to.have.status(200); });",
+                "pm.test('Deletion success message is returned', function () { pm.expect(pm.response.json().message).to.eql('Student deleted successfully'); });"
+              ],
+              "_lastExecutionId": "ea2dedb9-d16a-46cb-a5cd-56484ab11953"
+            }
+          }
+        ]
+      },
+      {
+        "id": "8f41428f-b5c7-4e00-be5f-be0041fb0679",
+        "name": "08 - Verify Deleted Student",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "students",
+              "{{studentId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "dac5bd3f-50ee-45b1-84e6-9ac7c5f66562",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Deleted student returns 404', function () { pm.response.to.have.status(404); });"
+              ],
+              "_lastExecutionId": "52b9adf2-ca9a-4128-8f61-c1ecb80f916b"
+            }
+          }
+        ]
+      }
+    ],
+    "event": [],
+    "variable": [
+      {
+        "type": "any",
+        "value": "http://localhost:3000",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "studentId"
+      }
+    ],
+    "info": {
+      "_postman_id": "73408dfd-0c7e-456f-b4b9-25abc17f82e1",
+      "name": "Student Management Automated Test Suite",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      "description": {
+        "content": "Automated API tests for the Student Data Management System",
+        "type": "text/plain"
+      }
+    }
+  },
+  "environment": {
+    "id": "8294699e-784f-48f8-ab0d-46d73a34aef9",
+    "values": []
+  },
+  "globals": {
+    "id": "226d8259-1bb4-4180-85db-d37c02314450",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 8,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 8,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 8,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 8,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 8,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 17,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 8,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 27.375,
+      "responseMin": 6,
+      "responseMax": 125,
+      "responseSd": 38.7393130424379,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1797699617960,
+      "completed": 1797699618917
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 8,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "41e1979b-8fe7-4cf9-a0a0-8fb9070f6491",
+          "httpRequestId": "5345ed9f-3fd2-4aba-914a-0146386fbca2"
+        },
+        "item": {
+          "id": "a1b7c7cf-3cc5-4e63-b629-a2c0766cca39",
+          "name": "01 - Get All Students",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "students"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "41dd25e3-8306-418e-8f46-462429958674",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ],
+                "_lastExecutionId": "89d51936-9764-47cd-9597-bb8571ca4d8e"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "students"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "aad7174e-54bc-47e1-899f-95b6ed3c9ca1",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "24433564-ea8c-4e4c-a4bd-dafc2aba4491",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "372"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"174-6g40lwIp6Gsh2zW/5fbDPG4VMzY\""
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 17:00:18 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              44,
+              34,
+              117,
+              115,
+              110,
+              34,
+              58,
+              34,
+              52,
+              86,
+              86,
+              50,
+              52,
+              67,
+              83,
+              48,
+              48,
+              49,
+              34,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              82,
+              97,
+              104,
+              117,
+              108,
+              32,
+              83,
+              104,
+              97,
+              114,
+              109,
+              97,
+              34,
+              44,
+              34,
+              98,
+              114,
+              97,
+              110,
+              99,
+              104,
+              34,
+              58,
+              34,
+              67,
+              83,
+              69,
+              34,
+              44,
+              34,
+              115,
+              101,
+              109,
+              101,
+              115,
+              116,
+              101,
+              114,
+              34,
+              58,
+              52,
+              44,
+              34,
+              101,
+              109,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              114,
+              97,
+              104,
+              117,
+              108,
+              64,
+              103,
+              109,
+              97,
+              105,
+              108,
+              46,
+              99,
+              111,
+              109,
+              34,
+              44,
+              34,
+              112,
+              104,
+              111,
+              110,
+              101,
+              34,
+              58,
+              34,
+              57,
+              56,
+              55,
+              54,
+              53,
+              52,
+              51,
+              50,
+              49,
+              48,
+              34,
+              125,
+              44,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              50,
+              44,
+              34,
+              117,
+              115,
+              110,
+              34,
+              58,
+              34,
+              52,
+              86,
+              86,
+              50,
+              52,
+              67,
+              83,
+              48,
+              48,
+              50,
+              34,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              80,
+              114,
+              105,
+              121,
+              97,
+              32,
+              75,
+              117,
+              109,
+              97,
+              114,
+              34,
+              44,
+              34,
+              98,
+              114,
+              97,
+              110,
+              99,
+              104,
+              34,
+              58,
+              34,
+              67,
+              83,
+              69,
+              34,
+              44,
+              34,
+              115,
+              101,
+              109,
+              101,
+              115,
+              116,
+              101,
+              114,
+              34,
+              58,
+              52,
+              44,
+              34,
+              101,
+              109,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              112,
+              114,
+              105,
+              121,
+              97,
+              64,
+              103,
+              109,
+              97,
+              105,
+              108,
+              46,
+              99,
+              111,
+              109,
+              34,
+              44,
+              34,
+              112,
+              104,
+              111,
+              110,
+              101,
+              34,
+              58,
+              34,
+              57,
+              56,
+              55,
+              54,
+              53,
+              52,
+              51,
+              50,
+              49,
+              49,
+              34,
+              125,
+              44,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              51,
+              44,
+              34,
+              117,
+              115,
+              110,
+              34,
+              58,
+              34,
+              52,
+              86,
+              86,
+              50,
+              52,
+              69,
+              67,
+              48,
+              48,
+              51,
+              34,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              65,
+              114,
+              106,
+              117,
+              110,
+              32,
+              82,
+              97,
+              111,
+              34,
+              44,
+              34,
+              98,
+              114,
+              97,
+              110,
+              99,
+              104,
+              34,
+              58,
+              34,
+              69,
+              67,
+              69,
+              34,
+              44,
+              34,
+              115,
+              101,
+              109,
+              101,
+              115,
+              116,
+              101,
+              114,
+              34,
+              58,
+              52,
+              44,
+              34,
+              101,
+              109,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              97,
+              114,
+              106,
+              117,
+              110,
+              64,
+              103,
+              109,
+              97,
+              105,
+              108,
+              46,
+              99,
+              111,
+              109,
+              34,
+              44,
+              34,
+              112,
+              104,
+              111,
+              110,
+              101,
+              34,
+              58,
+              34,
+              57,
+              56,
+              55,
+              54,
+              53,
+              52,
+              51,
+              50,
+              49,
+              50,
+              34,
+              125,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 125,
+          "responseSize": 372
+        },
+        "id": "a1b7c7cf-3cc5-4e63-b629-a2c0766cca39",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response is an array",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "a156b78d-cc7e-4b0d-bac9-d25112aa92c6",
+          "length": 8,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "ebcb92f2-c3a8-41bb-8fde-eac6b6dee713"
+        },
+        "item": {
+          "id": "1828cf88-b8da-4906-a2e9-388b66f3a591",
+          "name": "02 - Add New Student",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "students"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Test Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"teststudent@example.com\",\"phone\":\"9876501234\"}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "cee51ed1-c7f0-453c-a55c-3827af53eba2",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student creation returns 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Success message is returned', function () { pm.expect(pm.response.json().message).to.eql('Student added successfully'); });",
+                  "pm.test('Created student has correct USN', function () { pm.expect(pm.response.json().student.usn).to.eql('4VV24CS099'); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('studentId', pm.response.json().student.id); }"
+                ],
+                "_lastExecutionId": "832bbfb8-f455-48d1-9dcf-60e449a425a5"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "students"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "793117b2-8a34-4eda-8055-b0bc448c5bd3",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "125",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Test Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"teststudent@example.com\",\"phone\":\"9876501234\"}"
+          }
+        },
+        "response": {
+          "id": "06e43084-a391-430d-95f7-0ad22e2d47ff",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "183"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"b7-uJTlMVc2On9g8eOVH1hslM/rxe4\""
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 17:00:18 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              83,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              32,
+              97,
+              100,
+              100,
+              101,
+              100,
+              32,
+              115,
+              117,
+              99,
+              99,
+              101,
+              115,
+              115,
+              102,
+              117,
+              108,
+              108,
+              121,
+              34,
+              44,
+              34,
+              115,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              34,
+              58,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              52,
+              44,
+              34,
+              117,
+              115,
+              110,
+              34,
+              58,
+              34,
+              52,
+              86,
+              86,
+              50,
+              52,
+              67,
+              83,
+              48,
+              57,
+              57,
+              34,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              84,
+              101,
+              115,
+              116,
+              32,
+              83,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              34,
+              44,
+              34,
+              98,
+              114,
+              97,
+              110,
+              99,
+              104,
+              34,
+              58,
+              34,
+              67,
+              83,
+              69,
+              34,
+              44,
+              34,
+              115,
+              101,
+              109,
+              101,
+              115,
+              116,
+              101,
+              114,
+              34,
+              58,
+              52,
+              44,
+              34,
+              101,
+              109,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              116,
+              101,
+              115,
+              116,
+              115,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              64,
+              101,
+              120,
+              97,
+              109,
+              112,
+              108,
+              101,
+              46,
+              99,
+              111,
+              109,
+              34,
+              44,
+              34,
+              112,
+              104,
+              111,
+              110,
+              101,
+              34,
+              58,
+              34,
+              57,
+              56,
+              55,
+              54,
+              53,
+              48,
+              49,
+              50,
+              51,
+              52,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 44,
+          "responseSize": 183
+        },
+        "id": "1828cf88-b8da-4906-a2e9-388b66f3a591",
+        "assertions": [
+          {
+            "assertion": "Student creation returns 201",
+            "skipped": false
+          },
+          {
+            "assertion": "Success message is returned",
+            "skipped": false
+          },
+          {
+            "assertion": "Created student has correct USN",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "126f4f8d-2219-41a1-af2d-4ade5378e6bd",
+          "length": 8,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "2b8e07fc-35d8-4e5c-a3a0-f4c3a1096e37"
+        },
+        "item": {
+          "id": "b6f61d3d-53e7-4f28-8a57-b930275ef4e6",
+          "name": "03 - Get Created Student",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "students",
+                "{{studentId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "043b072f-ceda-4d12-89b4-9790a0168688",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student retrieval returns 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Retrieved student has correct name', function () { pm.expect(pm.response.json().name).to.eql('Test Student'); });"
+                ],
+                "_lastExecutionId": "2bd6d5b4-f095-45a8-8f43-2cad0bcf726c"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "students",
+              "4"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "40b00db2-b3a3-4a94-ba68-50d50570483b",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "ee020a44-9779-4d10-b19a-322bd5cff373",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "132"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"84-CyIdY5U5z1K15TY3x2f2rzpQ11g\""
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 17:00:18 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              52,
+              44,
+              34,
+              117,
+              115,
+              110,
+              34,
+              58,
+              34,
+              52,
+              86,
+              86,
+              50,
+              52,
+              67,
+              83,
+              48,
+              57,
+              57,
+              34,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              84,
+              101,
+              115,
+              116,
+              32,
+              83,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              34,
+              44,
+              34,
+              98,
+              114,
+              97,
+              110,
+              99,
+              104,
+              34,
+              58,
+              34,
+              67,
+              83,
+              69,
+              34,
+              44,
+              34,
+              115,
+              101,
+              109,
+              101,
+              115,
+              116,
+              101,
+              114,
+              34,
+              58,
+              52,
+              44,
+              34,
+              101,
+              109,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              116,
+              101,
+              115,
+              116,
+              115,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              64,
+              101,
+              120,
+              97,
+              109,
+              112,
+              108,
+              101,
+              46,
+              99,
+              111,
+              109,
+              34,
+              44,
+              34,
+              112,
+              104,
+              111,
+              110,
+              101,
+              34,
+              58,
+              34,
+              57,
+              56,
+              55,
+              54,
+              53,
+              48,
+              49,
+              50,
+              51,
+              52,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 8,
+          "responseSize": 132
+        },
+        "id": "b6f61d3d-53e7-4f28-8a57-b930275ef4e6",
+        "assertions": [
+          {
+            "assertion": "Student retrieval returns 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Retrieved student has correct name",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "353a16d5-8270-4cad-b614-e410c608474a",
+          "length": 8,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "a96236bb-aed1-440c-8cce-117cd820d62d"
+        },
+        "item": {
+          "id": "6eebb48f-9f7e-41c5-8888-c689aeb99118",
+          "name": "04 - Reject Duplicate USN",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "students"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Duplicate Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"duplicate@example.com\",\"phone\":\"9876501235\"}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "4ed5bd8b-cfd3-457e-91d0-3daf57142cb2",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Duplicate USN is rejected with 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Duplicate error message is returned', function () { pm.expect(pm.response.json().message).to.eql('USN already exists'); });"
+                ],
+                "_lastExecutionId": "88b3a70d-9ac7-4c83-9656-5f526311974a"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "students"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "5534b1ea-07ba-499b-9abf-e82c038e3d57",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "128",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Duplicate Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"duplicate@example.com\",\"phone\":\"9876501235\"}"
+          }
+        },
+        "response": {
+          "id": "6b505302-dc42-4479-bfbc-e243ad97dccd",
+          "status": "Conflict",
+          "code": 409,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "32"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"20-v/v0TxiJVC8Vb8VaxvmcNhFw4Cg\""
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 17:00:18 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              85,
+              83,
+              78,
+              32,
+              97,
+              108,
+              114,
+              101,
+              97,
+              100,
+              121,
+              32,
+              101,
+              120,
+              105,
+              115,
+              116,
+              115,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 7,
+          "responseSize": 32
+        },
+        "id": "6eebb48f-9f7e-41c5-8888-c689aeb99118",
+        "assertions": [
+          {
+            "assertion": "Duplicate USN is rejected with 409",
+            "skipped": false
+          },
+          {
+            "assertion": "Duplicate error message is returned",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "b2d2e356-d53c-400d-9207-b786f02456e5",
+          "length": 8,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "b82a827c-79fc-494d-9c48-ec03c78deb52"
+        },
+        "item": {
+          "id": "b618d6f9-33b4-4c43-82a3-49bfa44c23d3",
+          "name": "05 - Reject Invalid Phone Number",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "students"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usn\":\"4VV24CS098\",\"name\":\"Invalid Phone Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"invalid@example.com\",\"phone\":\"12345\"}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c7ae84a2-0e41-4a48-9ba1-2f3f2e8d7fcc",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid phone is rejected with 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Phone validation message is returned', function () { pm.expect(pm.response.json().message).to.eql('Phone number must contain 10 digits'); });"
+                ],
+                "_lastExecutionId": "0aa3ee9c-29ef-402b-b982-1c8647584166"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "students"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "f4e073ce-248b-4f36-8b88-63f48e30808f",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "125",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"usn\":\"4VV24CS098\",\"name\":\"Invalid Phone Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"invalid@example.com\",\"phone\":\"12345\"}"
+          }
+        },
+        "response": {
+          "id": "e6a68e4e-5ecb-4400-9fe3-c53185348630",
+          "status": "Bad Request",
+          "code": 400,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "49"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"31-pxYZ325CEEjQJMzRlPR/4ejF/us\""
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 17:00:18 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              80,
+              104,
+              111,
+              110,
+              101,
+              32,
+              110,
+              117,
+              109,
+              98,
+              101,
+              114,
+              32,
+              109,
+              117,
+              115,
+              116,
+              32,
+              99,
+              111,
+              110,
+              116,
+              97,
+              105,
+              110,
+              32,
+              49,
+              48,
+              32,
+              100,
+              105,
+              103,
+              105,
+              116,
+              115,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 6,
+          "responseSize": 49
+        },
+        "id": "b618d6f9-33b4-4c43-82a3-49bfa44c23d3",
+        "assertions": [
+          {
+            "assertion": "Invalid phone is rejected with 400",
+            "skipped": false
+          },
+          {
+            "assertion": "Phone validation message is returned",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "c3a2d436-0b68-4e83-a1d4-ad156ce7a318",
+          "length": 8,
+          "cycles": 1,
+          "position": 5,
+          "iteration": 0,
+          "httpRequestId": "91fd1f05-d4d2-4b67-b996-838e95bc2ae7"
+        },
+        "item": {
+          "id": "a7edad34-460d-47e5-bf88-1acbc68909eb",
+          "name": "06 - Update Student",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "students",
+                "{{studentId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Updated Test Student\",\"branch\":\"CSE\",\"semester\":5,\"email\":\"updated@example.com\",\"phone\":\"9876501234\"}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b4137f70-b95a-4307-964d-470dbc125929",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student update returns 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Updated name is returned', function () { pm.expect(pm.response.json().student.name).to.eql('Updated Test Student'); });",
+                  "pm.test('Updated semester is returned', function () { pm.expect(pm.response.json().student.semester).to.eql(5); });"
+                ],
+                "_lastExecutionId": "8ec8e4a2-ac42-4597-9e38-539a4d989946"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "students",
+              "4"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "cc08009b-f0f8-440e-812e-ae4a13de6f41",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "129",
+              "system": true
+            }
+          ],
+          "method": "PUT",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Updated Test Student\",\"branch\":\"CSE\",\"semester\":5,\"email\":\"updated@example.com\",\"phone\":\"9876501234\"}"
+          }
+        },
+        "response": {
+          "id": "445cd71b-fe85-4076-b78e-a3c409b79dff",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "189"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"bd-vxTHSpZbkVh1ZLUDvb91g4ot3fU\""
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 17:00:18 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              83,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              32,
+              117,
+              112,
+              100,
+              97,
+              116,
+              101,
+              100,
+              32,
+              115,
+              117,
+              99,
+              99,
+              101,
+              115,
+              115,
+              102,
+              117,
+              108,
+              108,
+              121,
+              34,
+              44,
+              34,
+              115,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              34,
+              58,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              52,
+              44,
+              34,
+              117,
+              115,
+              110,
+              34,
+              58,
+              34,
+              52,
+              86,
+              86,
+              50,
+              52,
+              67,
+              83,
+              48,
+              57,
+              57,
+              34,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              85,
+              112,
+              100,
+              97,
+              116,
+              101,
+              100,
+              32,
+              84,
+              101,
+              115,
+              116,
+              32,
+              83,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              34,
+              44,
+              34,
+              98,
+              114,
+              97,
+              110,
+              99,
+              104,
+              34,
+              58,
+              34,
+              67,
+              83,
+              69,
+              34,
+              44,
+              34,
+              115,
+              101,
+              109,
+              101,
+              115,
+              116,
+              101,
+              114,
+              34,
+              58,
+              53,
+              44,
+              34,
+              101,
+              109,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              117,
+              112,
+              100,
+              97,
+              116,
+              101,
+              100,
+              64,
+              101,
+              120,
+              97,
+              109,
+              112,
+              108,
+              101,
+              46,
+              99,
+              111,
+              109,
+              34,
+              44,
+              34,
+              112,
+              104,
+              111,
+              110,
+              101,
+              34,
+              58,
+              34,
+              57,
+              56,
+              55,
+              54,
+              53,
+              48,
+              49,
+              50,
+              51,
+              52,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 11,
+          "responseSize": 189
+        },
+        "id": "a7edad34-460d-47e5-bf88-1acbc68909eb",
+        "assertions": [
+          {
+            "assertion": "Student update returns 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Updated name is returned",
+            "skipped": false
+          },
+          {
+            "assertion": "Updated semester is returned",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "328d0d27-2976-4343-b0dc-6fd6dd083c04",
+          "length": 8,
+          "cycles": 1,
+          "position": 6,
+          "iteration": 0,
+          "httpRequestId": "466d1109-9b09-4c12-b401-4e829b3d9eb8"
+        },
+        "item": {
+          "id": "c0f5b45f-39c5-4d57-9e9a-87c623ef9f43",
+          "name": "07 - Delete Student",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "students",
+                "{{studentId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "DELETE"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "76bb02fe-3a4d-4960-9026-5b0346295745",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student deletion returns 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Deletion success message is returned', function () { pm.expect(pm.response.json().message).to.eql('Student deleted successfully'); });"
+                ],
+                "_lastExecutionId": "ea2dedb9-d16a-46cb-a5cd-56484ab11953"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "students",
+              "4"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "90caa8b6-7171-41ca-b3fb-91f3ddd854b6",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "DELETE"
+        },
+        "response": {
+          "id": "7c22fc5d-3995-4400-b4f7-5035346ea0b2",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "42"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"2a-AtjnaCnIxuYLqXagnN4yLTQXC/M\""
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 17:00:18 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              83,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              32,
+              100,
+              101,
+              108,
+              101,
+              116,
+              101,
+              100,
+              32,
+              115,
+              117,
+              99,
+              99,
+              101,
+              115,
+              115,
+              102,
+              117,
+              108,
+              108,
+              121,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 11,
+          "responseSize": 42
+        },
+        "id": "c0f5b45f-39c5-4d57-9e9a-87c623ef9f43",
+        "assertions": [
+          {
+            "assertion": "Student deletion returns 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Deletion success message is returned",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "00e3eb38-0742-4046-a0ff-f796320cc002",
+          "length": 8,
+          "cycles": 1,
+          "position": 7,
+          "iteration": 0,
+          "httpRequestId": "9f2d2822-7d44-4f29-8f3a-714254742b37"
+        },
+        "item": {
+          "id": "8f41428f-b5c7-4e00-be5f-be0041fb0679",
+          "name": "08 - Verify Deleted Student",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "students",
+                "{{studentId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "dac5bd3f-50ee-45b1-84e6-9ac7c5f66562",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Deleted student returns 404', function () { pm.response.to.have.status(404); });"
+                ],
+                "_lastExecutionId": "52b9adf2-ca9a-4128-8f61-c1ecb80f916b"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "students",
+              "4"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "cfaf2350-ca0a-4a62-b2cf-a127eaed288d",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "3cac7147-4ecc-467a-afa3-b3841b3001a9",
+          "status": "Not Found",
+          "code": 404,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "31"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"1f-LU9H1tMP71GW4rOZhbj+Fk6EQVY\""
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 17:00:18 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              83,
+              116,
+              117,
+              100,
+              101,
+              110,
+              116,
+              32,
+              110,
+              111,
+              116,
+              32,
+              102,
+              111,
+              117,
+              110,
+              100,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 7,
+          "responseSize": 31
+        },
+        "id": "8f41428f-b5c7-4e00-be5f-be0041fb0679",
+        "assertions": [
+          {
+            "assertion": "Deleted student returns 404",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 1030
+    },
+    "failures": [],
+    "error": null
+  }
+}

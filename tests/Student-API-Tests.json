@@ -1,0 +1,214 @@
+
+{
+  "info": {
+    "name": "Student Management Automated Test Suite",
+    "description": "Automated API tests for the Student Data Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Get All Students",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Add New Student",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Test Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"teststudent@example.com\",\"phone\":\"9876501234\"}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Student creation returns 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Success message is returned', function () { pm.expect(pm.response.json().message).to.eql('Student added successfully'); });",
+              "pm.test('Created student has correct USN', function () { pm.expect(pm.response.json().student.usn).to.eql('4VV24CS099'); });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set('studentId', pm.response.json().student.id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Get Created Student",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Student retrieval returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Retrieved student has correct name', function () { pm.expect(pm.response.json().name).to.eql('Test Student'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Reject Duplicate USN",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Duplicate Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"duplicate@example.com\",\"phone\":\"9876501235\"}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Duplicate USN is rejected with 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('Duplicate error message is returned', function () { pm.expect(pm.response.json().message).to.eql('USN already exists'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Reject Invalid Phone Number",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"usn\":\"4VV24CS098\",\"name\":\"Invalid Phone Student\",\"branch\":\"CSE\",\"semester\":4,\"email\":\"invalid@example.com\",\"phone\":\"12345\"}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Invalid phone is rejected with 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Phone validation message is returned', function () { pm.expect(pm.response.json().message).to.eql('Phone number must contain 10 digits'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Update Student",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"usn\":\"4VV24CS099\",\"name\":\"Updated Test Student\",\"branch\":\"CSE\",\"semester\":5,\"email\":\"updated@example.com\",\"phone\":\"9876501234\"}"
+        },
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Student update returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Updated name is returned', function () { pm.expect(pm.response.json().student.name).to.eql('Updated Test Student'); });",
+              "pm.test('Updated semester is returned', function () { pm.expect(pm.response.json().student.semester).to.eql(5); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Delete Student",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Student deletion returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Deletion success message is returned', function () { pm.expect(pm.response.json().message).to.eql('Student deleted successfully'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Verify Deleted Student",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Deleted student returns 404', function () { pm.response.to.have.status(404); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    }
+  ]
+}
